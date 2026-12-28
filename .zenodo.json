@@ -1,0 +1,28 @@
+{
+  "title": "Prevalent Exponential Stabilization and Schrodinger Observability Without Geometric Control in All Dimensions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-28",
+  "version": "1.0.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>On a closed connected manifold of dimension d ≥ 2, we prove two simultaneous results for a prevalent set of smooth metrics of strictly negative sectional curvature. For every smooth nonnegative damping that is not identically zero, damped wave energy decays exponentially with an arbitrarily small positive Sobolev loss. Exponential decay without loss remains equivalent to geometric control. When control fails, the wave generator resolvent grows at most logarithmically on the imaginary axis, and this order is attained along a sequence. For every nonempty open set, the Schrödinger equation is observable and exactly controllable in every positive time. The same Haar-null exceptional set works for all these choices. The proof estimates sums over geodesics with fixed endpoints by averaging over local metric variations. Squaring the attenuated amplitudes brings in the full unstable Jacobian and yields a high-frequency spectral strip. The conservative estimate identifies every semiclassical measure of unit quasimodes of residual o(h/|log h|) with normalized Liouville measure.</p>",
+  "keywords": [
+    "damped wave equation",
+    "Schrödinger observability",
+    "negative sectional curvature",
+    "geometric control condition",
+    "semiclassical measures",
+    "prevalence",
+    "topological pressure"
+  ]
+}
