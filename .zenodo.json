@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-28",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "language": "eng",
   "creators": [
     {
@@ -15,10 +15,11 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "<p>On a closed connected manifold of dimension d ≥ 2, we prove two simultaneous results for a prevalent set of smooth metrics of strictly negative sectional curvature. For every smooth nonnegative damping that is not identically zero, damped wave energy decays exponentially with an arbitrarily small positive Sobolev loss. Exponential decay without loss remains equivalent to geometric control. When control fails, the wave generator resolvent grows at most logarithmically on the imaginary axis, and this order is attained along a sequence. For every nonempty open set, the Schrödinger equation is observable and exactly controllable in every positive time. The same Haar-null exceptional set works for all these choices. The proof estimates sums over geodesics with fixed endpoints by averaging over local metric variations. Squaring the attenuated amplitudes brings in the full unstable Jacobian and yields a high-frequency spectral strip. The conservative estimate identifies every semiclassical measure of unit quasimodes of residual o(h/|log h|) with normalized Liouville measure.</p>",
+  "description": "<p>For a prevalent set of smooth metrics with Anosov geodesic flow on a closed connected manifold of dimension d ≥ 2, every nonzero nonnegative damping in H^s with s &gt; d/2 gives exponential wave energy decay with arbitrarily small positive Sobolev loss. The same metrics give Schrödinger observation and exact control from every nonempty open set in every positive time. Without geometric control the energy semigroup has norm one at every time and the generator resolvent has logarithmic order at every sufficiently large real wave frequency. For smooth damping the full unstable Jacobian enters a pressure bound on the high-frequency spectral gap. A short time average reduces the dimension factor in this estimate from d to d − 1.</p><p>The first release treated negative curvature and smooth damping. The expanded source extends the metric and damping classes, sharpens the frequency bounds and treats prescribed Hölder and bounded coefficients separately.</p>",
   "keywords": [
     "damped wave equation",
     "Schrödinger observability",
+    "Anosov geodesic flow",
     "negative sectional curvature",
     "geometric control condition",
     "semiclassical measures",

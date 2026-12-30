@@ -141,23 +141,71 @@ def pressure_and_exponents():
                     total += term
                 check("8-9 pressure model", total == sum(w)**R
                       and ((total < 1) == (atten < 1)), (p, atten, R))
-    # Exponent margins in (32), (33), (35), (39).
-    for d, p, share in product([2, 3, 7, 16], [F(1, 250), F(1, 2), F(7)],
-                               [F(1, 10), F(1, 3), F(49, 100)]):
-        sigma = p*share
-        K = int((d+3)/(p-2*sigma)) + 1
-        slack = p-2*sigma-F(d+3, K)
-        eps = slack/2
-        delta = eps/10
-        check("35-39 strict strip margin", eps > 0 and eps/2+4*delta < eps
-              and d+3+K*(-p+eps)+2*K*sigma < 0, (d, p, sigma, K))
+    # Rational samples of the margins in (32), (33), (35), (39), (40).
+    # p denotes p_{lambda_0 a}. The samples do not compute flow pressure.
+    for d, p, share, scale in product([2, 3, 7, 16], [F(1, 250), F(1, 2), F(7)],
+                                     [F(1, 10), F(1, 3), F(49, 100)], [1, F(3, 2), 3]):
+        sigma = p*share/scale
+        margin = p-2*scale*sigma
+        K = F(d-1, 1)/margin + F(1, 7)
+        eps = (margin-(d-1)/K)/4
+        delta, eta = eps/12, K*eps/6
+        check("35-39 strict strip margin", eps > 0 and eps/3+eta/K+4*delta < eps
+              and d-1-K*(margin-3*eps) < 0, (d, p, sigma, K, scale))
+        theta = F(7, 16)
+        beta = (K*sigma+F(1, 10))/theta
+        check("40 smoothing at the strip edge",
+              K*sigma < theta*beta < beta/2 and 1-2*theta > 0, (theta, beta, K, sigma))
         floor = ceil(p)+3
-        A1 = floor*K+3
+        moment = int(3/eta)+1
+        A1 = moment*floor*K+3
         for Cg in [1, 4, 18]:
-            q = A1+2*K*(Cg+1)+3
-            check("32-33 exponential budgets",
-                  -q+2*K*(Cg+1) < -A1 and -A1 < -floor*K-2
-                  and 1+2*delta*K-(3+2*delta*K) == -2, (K, q, Cg))
+            q = ceil(2*(A1+2*moment*K*(Cg+1)+moment+2))
+            m = ceil((d*F(1, 2)+2+K*Cg+K*sigma)/(1-2*theta))
+            check("21 and 32-33 exponential budgets",
+                  q*(1-theta) > A1+2*moment*K*(Cg+1)+moment+1
+                  and A1 > moment*floor*K+2 and 1-eta*moment < -2
+                  and (1-2*theta)*(m+1) > d*F(1, 2)+K*sigma+K*Cg+1, (K, q, Cg))
+
+
+def local_sampling_and_lists():
+    # Test grid orthogonality in (26) by integer congruences. A surviving
+    # frequency in the reconstruction must equal the input frequency.
+    for level in range(6):
+        n = 8*(2**level)
+        for k in range(-n//8, n//8+1):
+            hits = [i for i in range(-n//3, n//3+1) if 3*abs(i) < n and (i-k) % n == 0]
+            check("26 no aliases", hits == [k], (n, k, hits))
+    for n in range(1, 81):
+        squares = [F(2*k+1, 4*n*n) for k in range(n)]
+        prod = F(1)
+        for x in squares:
+            prod *= 1-x
+        check("28 square-summable ball", sum(squares) == F(1, 4)
+              and prod >= 1-sum(squares) and 1/prod <= F(4, 3), n)
+    # A finite set model: nonidentical lists may have the same union.
+    # A witness for different unions gives a derivative of one sign.
+    rays = [{0}, {1}, {0, 1}, {1, 2}]
+    weights = [F(1, 2), F(4, 5), F(2, 3), F(5, 7)]
+    for order in (1, 2, 3):
+        groups = {}
+        for seq in product(range(len(rays)), repeat=order):
+            union = frozenset().union(*(rays[i] for i in seq))
+            weight = F(1)
+            for i in seq:
+                weight *= weights[i]
+            groups.setdefault(union, []).append((seq, weight))
+        deg = max(map(len, groups.values()))
+        total = sum(sum(w for _, w in group)**2 for group in groups.values())
+        check("31 opposite-list degree", total <= deg*sum(a*a for a in weights)**order, order)
+        for a, b in product(groups, repeat=2):
+            if a == b:
+                continue
+            x = min(a ^ b)
+            def variation(seq):
+                return sum(F(i+1, 5) for i in seq if x in rays[i])
+            check("25 signed coverage", all(abs(variation(u)-variation(v)) >= F(1, 5)
+                  for u, _ in groups[a] for v, _ in groups[b]), (a, b, x))
 
 
 def pencil_and_energy():
@@ -212,29 +260,30 @@ def control_checks():
     for T, n in product([1, 0.5, 0.125], [1, 2, 3, 10]):
         for arg in [0, 1, -2, 9, 23]:
             xi = arg*n/T
-            base = 1 if xi == 0 else (cmath.exp(1j*xi*T/n)-1)/(1j*xi*T/n)
-            actual = base**n
-            proposed = cmath.exp(1j*xi*T/2)*sinc(xi*T/(2*n))**n
+            def box(s):
+                return 1 if xi == 0 else (cmath.exp(1j*xi*s)-1)/(1j*xi*s)
+            actual = box(T/2)*box(T/(2*n))**n
+            proposed = cmath.exp(1j*xi*T/2)*sinc(xi*T/4)*sinc(xi*T/(4*n))**n
             check("45 modulated box convolution", close(actual, proposed), (T, n, arg))
 
-    for d, a, l in product([2, 4, 8], [1, 2, 3], [0, 1, 2, 7, 16]):
+    for a, l in product([1, 2, 3], [0, 1, 2, 7, 16]):
         # Sample constants for (43)-(45), in logarithmic coordinates.
         T = 2.0**(-l)
         D = 2048.0
         lam = D*log(2/T)/T
         N = ceil(lam)
-        rho = 2*N/(T*lam**2)
-        logloss = log(100)+d*log(lam)/2+a*lam+N*log(rho)
+        rho = 4*N/(T*lam**2)
+        logloss = log(100)+a*lam+N*log(rho)
         check("43-45 sample absorption", T*lam >= 20*log(lam)
-              and log(rho) < -a-2 and logloss < -log(2), (d, a, l))
+              and log(rho) < -a-2 and logloss < -log(2), (a, l))
     for T, t, dist in product([F(1), F(1, 3), F(1, 8)], [F(0), F(1, 2), F(1)],
                               [F(1, 4), F(2), F(7, 3)]):
-        imag = T*t
-        cost = (T**2+imag**2)/T
+        imag = T*(t-F(1, 2))
+        cost = ((T/2)**2+imag**2)/(T/2)
         alpha = dist/(2*cost)
         check("46 weighted heat estimate",
               cost*alpha**2-alpha*dist == -dist**2/(4*cost)
-              <= -dist**2/(8*T), (T, t, dist))
+              <= -dist**2/(4*T), (T, t, dist))
 
     # One actuator for two distinct eigenvalues. The exact finite-time
     # Gramian has off-diagonal terms; this tests the sign of the adjoint.
@@ -257,6 +306,25 @@ def control_checks():
                 out[j] += -1j*weight*cmath.exp(-1j*(T-t)*v)*control
         check("8.3 exact control model", det > 0 and
               all(close(x, y, 5e-9) for x, y in zip(out, target)), (T, freq, out))
+
+
+def fourier_blocks():
+    # Section 8.4. The scalar phase drops out of the modulus.
+    for r in [4, 8, 16, 32]:
+        step = r/log(r)
+        check("8.4 block gap", r*r + (r-1)*step < 2*r*r, r)
+        coeff = [factorial(r-1)//(factorial(j)*factorial(r-1-j))
+                 for j in range(r)]
+        check("8.4 packet norm", r*sum(x*x for x in coeff) >= 4**(r-1), r)
+        for frac in [0, 0.25, 0.5, 1]:
+            t = frac*pi/(4*step)
+            x = pi/2
+            val = sum(b*cmath.exp(1j*((r+j)*x-(r*r+j*step)*t))
+                      for j, b in enumerate(coeff))/2**(r-1)
+            expected = (abs(1+cmath.exp(1j*(x-step*t)))/2)**(r-1)
+            check("8.4 block translation", close(abs(val), expected) and
+                  expected <= (abs(1+cmath.exp(1j*pi/4))/2)**(r-1)+1e-14,
+                  (r, frac))
 
 
 def tube_checks():
@@ -344,6 +412,24 @@ def time_averaging():
               2*total/sum(weights), n)
 
 
+def cone_and_decay_checks():
+    # Section 9.2. Only the powers in the estimates are tested.
+    for d in (2, 3, 4, 8, 17, 50, 128, 1000):
+        delta = F(1, 20*(d+1))
+        rho = 2*delta
+        check("9.2 cone exponents", (d-1)*delta > (d-1)*delta/2 > 0
+              and rho > delta and 1-2*delta-d*rho == F(9, 10)
+              and 2-rho*(F(d-1, 2)+2) > 1, d)
+    # For t = k^6 the two logarithmic thresholds are k^2 and k^3.
+    for k in range(1, 32):
+        n = 0
+        while 2**n <= k:
+            x = F(k**3, 2**n)
+            check("55 intermediate bands", x >= k**6/x**2 == 4**n,
+                  (k, n))
+            n += 1
+
+
 def obstruction_checks():
     for k in range(1, 14):
         eps = 2.0**(-k)
@@ -368,10 +454,13 @@ def main():
     polynomials()
     families()
     pressure_and_exponents()
+    local_sampling_and_lists()
     pencil_and_energy()
     control_checks()
+    fourier_blocks()
     tube_checks()
     time_averaging()
+    cone_and_decay_checks()
     obstruction_checks()
     for name, count in results.items():
         print("{:5d}  {}".format(count, name))

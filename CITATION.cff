@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "Please cite the preprint in preferred-citation when using the manuscript or its companion checks."
+message: "The preferred citation identifies the first public release of the preprint and its checks."
 type: software
 title: "Prevalent Exponential Stabilization and Schrodinger Observability Without Geometric Control in All Dimensions"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-28"
-repository-code: "https://github.com/zxcipo753/prevalent-exponential-stabilization-damped-waves-without-gcc"
+repository-code: "https://github.com/zxcipo753/prevalent-damped-wave-schrodinger-observability-without-gcc"
 authors:
   - family-names: "Peng"
     given-names: "Qian"
@@ -14,7 +14,7 @@ authors:
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
 preferred-citation:
-  type: article
+  type: unpublished
   title: "Prevalent Exponential Stabilization and Schrodinger Observability Without Geometric Control in All Dimensions"
   authors:
     - family-names: "Peng"
@@ -24,7 +24,8 @@ preferred-citation:
     - family-names: "Wu"
       given-names: "Peiwei"
       orcid: "https://orcid.org/0009-0008-3096-1669"
+  doi: "10.5281/zenodo.25723738"
   year: 2026
   date-released: "2026-12-28"
   version: "1.0.0"
-  url: "https://github.com/zxcipo753/prevalent-exponential-stabilization-damped-waves-without-gcc"
+  url: "https://github.com/zxcipo753/prevalent-damped-wave-schrodinger-observability-without-gcc"
